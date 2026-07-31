@@ -31,10 +31,12 @@ import {
   submitAssignment as submitAssignmentAction,
   clearError
 } from "../store/slices/assignmentSlice";
+import { useRecentViews } from "../hooks/useRecentViews";
 
 export default function Assignment() {
   const dispatch = useAppDispatch();
   const { studentAssignments: assignments, loadingStudent: loading, loadingAction } = useAppSelector((state) => state.assignments);
+  const { logView } = useRecentViews();
   const getUserId = () => {
     const role = localStorage.getItem("role");
     return role === "parent" ? localStorage.getItem("childStudentId") : localStorage.getItem("userId");
@@ -71,8 +73,17 @@ export default function Assignment() {
     setSubmissionForm
   );
 
-  const openSubmission = (assignment: any) => {
+const openSubmission = (assignment: any) => {
     setActiveSubmission(assignment);
+    
+    // 🔴 3. ADD THIS BLOCK TO LOG THE VIEW
+    logView({
+      id: assignment._id,
+      title: assignment.title,
+      type: 'assignment',
+      path: '/student/assignments' // <-- Update this if your route path is different!
+    });
+
     const currentUserId = getUserId();
     
     const existingDraft = assignment.submissions?.find((s: any) => s.student?.toString() === currentUserId);
